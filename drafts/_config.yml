@@ -1,0 +1,9 @@
+# Drafts — independent second Jupyter Book (Math4ML parity).
+# Replace <REPO> with the instance repository name.
+title: Quantum AI Lectures — Drafts
+author: QAI-Lectures
+execute:
+  execute_notebooks: cache
+  timeout: 120
+html:
+  baseurl: https://qai-lectures.github.io/<REPO>/drafts/

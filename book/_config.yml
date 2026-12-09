@@ -1,0 +1,56 @@
+# Generic QAI-Lectures site template — Jupyter Book v1 conventions (Math4ML parity).
+# Learn more at https://jupyterbook.org/customize/config.html
+#
+# TEMPLATE PLACEHOLDERS — replace on every new instance:
+#   title        -> e.g. "Quantum AI Lectures — KPP"
+#   repository   -> e.g. https://github.com/QAI-Lectures/kpp-lecture
+#   branch       -> e.g. main (or a dedicated content branch)
+#   baseurl      -> e.g. https://qai-lectures.github.io/kpp-lecture/
+#   logo         -> replace assets/logo.png with the course mark when available.
+
+title: Quantum AI Lectures — <COURSE>
+author: QAI-Lectures
+# Placeholder asset. Must be replaced before a course goes public.
+logo: assets/logo.png
+
+execute:
+  execute_notebooks: cache   # Math4ML parity: pre-rendered outputs, zero reader wait
+  timeout: 120
+
+latex:
+  latex_documents:
+    targetname: book.tex
+
+sphinx:
+  extra_extensions:
+    - sphinx_proof
+    - sphinxcontrib.mermaid   # needed for {mermaid} blocks in theory lectures
+
+parse:
+  myst_enable_extensions:
+    - colon_fence
+    - dollarmath
+    - amsmath
+    - linkify
+    - smartquotes
+
+# Path is relative to the book root (book/).
+bibtex_bibfiles:
+  - references.bib
+
+repository:
+  url: https://github.com/QAI-Lectures/<REPO>
+  path_to_book: book
+  branch: main
+
+html:
+  favicon: ""
+  use_edit_page_button: true
+  use_repository_button: true
+  use_issues_button: true
+  use_multitoc_numbering: true
+  home_page_in_navbar: true
+  baseurl: https://qai-lectures.github.io/<REPO>/
+  # giscus comments deferred; kept out of v1 on purpose.
+  extra_footer: ""
+  announcement: ""

@@ -1,0 +1,6 @@
+# Jupyter Book v1 — same stack generation as Math4ML.
+# Pinned for reproducibility: JB v2 uses myst.yml and is NOT config-compatible.
+jupyter-book==1.0.4.post1
+ghp-import==2.1.0
+sphinx-proof
+sphinxcontrib-mermaid

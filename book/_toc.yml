@@ -1,0 +1,18 @@
+format: jb-book
+root: index
+options:
+  numbered: true
+
+parts:
+  - caption: Lectures
+    chapters:
+      - file: lectures/placeholder
+        title: Lectures (coming soon)
+  - caption: Examples
+    chapters:
+      - file: examples/placeholder
+        title: Examples (coming soon)
+  - caption: Datasets
+    chapters:
+      - file: datasets/placeholder
+        title: Datasets (coming soon)

@@ -1,0 +1,7 @@
+# Jupyter Book build artifacts
+book/_build/
+drafts/_build/
+*.egg-info/
+__pycache__/
+*.pyc
+.DS_Store
