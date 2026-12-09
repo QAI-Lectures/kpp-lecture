@@ -8,7 +8,7 @@
 #   baseurl      -> e.g. https://qai-lectures.github.io/kpp-lecture/
 #   logo         -> replace assets/logo.png with the course mark when available.
 
-title: Quantum AI Lectures — <COURSE>
+title: Quantum AI Lectures — KPP
 author: QAI-Lectures
 # Placeholder asset. Must be replaced before a course goes public.
 logo: assets/logo.png
@@ -39,7 +39,7 @@ bibtex_bibfiles:
   - references.bib
 
 repository:
-  url: https://github.com/QAI-Lectures/<REPO>
+  url: https://github.com/QAI-Lectures/kpp-lecture
   path_to_book: book
   branch: main
 
@@ -50,7 +50,7 @@ html:
   use_issues_button: true
   use_multitoc_numbering: true
   home_page_in_navbar: true
-  baseurl: https://qai-lectures.github.io/<REPO>/
+  baseurl: https://qai-lectures.github.io/kpp-lecture/
   # giscus comments deferred; kept out of v1 on purpose.
   extra_footer: ""
   announcement: ""

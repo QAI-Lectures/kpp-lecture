@@ -6,4 +6,4 @@ execute:
   execute_notebooks: cache
   timeout: 120
 html:
-  baseurl: https://qai-lectures.github.io/<REPO>/drafts/
+  baseurl: https://qai-lectures.github.io/kpp-lecture/drafts/

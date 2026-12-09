@@ -10,6 +10,8 @@ parts:
         title: Lectures (coming soon)
   - caption: Examples
     chapters:
+      - file: examples/bm_scoring/index
+        title: Scoring Boltzmann-machine augmentation
       - file: examples/placeholder
         title: Examples (coming soon)
   - caption: Datasets

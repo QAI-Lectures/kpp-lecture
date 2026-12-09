@@ -1,4 +1,4 @@
-# Quantum AI Lectures — \<COURSE\>
+# Quantum AI Lectures — KPP
 
 A reusable Jupyter Book site template for the QAI-Lectures org. The default branch holds
 **no course-derived content** — only self-written and placeholder pages. Real lectures
