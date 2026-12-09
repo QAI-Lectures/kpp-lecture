@@ -1,59 +1,87 @@
-# Example — BM Generation
+# Boltzmann machine generation
 
-This example is adapted from the open-source KPP `example/bm_generation/` project. It is the code companion to **Tutorial 1**. The published page contains only the structural skeleton and short, self-written excerpts: no cached scores, no internal paths, no unpublished sampler code.
+This page explains the code that the quick-start page calls. It follows the upstream
+`example/bm_generation` project from `kaiwu-pytorch-plugin-collaboration-clean` and keeps
+the experimental helpers intact for this release.
 
-## Project layout
+## What is vendored
 
 ```text
-bm_generation/
-  trainer.py        # training loop: cosine warm-up, positive/negative phases
-  data_loader.py    # load binary sequence vectors
-  saver.py          # checkpoint helpers
-  (notebook)        # train_bm / sample_bm workflow
+_bm/
+  trainer.py, saver.py, data_loader.py   official BM training stack
+  data_input/z_128_100.npy              initial 100 x 128 binary sequences
+  augment_score/run_augment_score.py    GARDN-SANDSTORM scoring chain
+  opt_bench/                            worker/sampler comparison and iteration helpers
+  opt_bench/vendor/                     C++ kernel sources for fastSA
 ```
 
-## Training loop (excerpt)
+The GARDN checkout is not vendored. It is selected with the `GARDN_REPO` environment
+variable. If `BM_PRIOR_NPZ` is absent, the earlier-chain comparison is explicitly skipped.
 
-The core update combines a KL term and a non-contrastive term, with an Adam optimiser and a warm-up cosine schedule:
+## Training worker and BM trainer
+
+`make_worker(arm, seed)` maps a name to a solver that implements `solve(ising_matrix)`:
 
 ```python
-optimizer = torch.optim.Adam(model.parameters(), lr=0.02)
-scheduler = CosineScheduleWithWarmup(optimizer, warmup_steps, total_steps)
-
-for step in range(total_steps):
-    # positive phase: clamp a data sample, condition the model on it
-    pos = model.condition_sample(data_batch)
-    # negative phase: free-running sample from the model
-    neg = model.sample()
-
-    kl = kl_divergence(pos, neg)
-    ncl = non_contrastive_loss(pos, data_batch)
-    loss = alpha * kl + (1.0 - alpha) * ncl
-
-    optimizer.zero_grad()
-    loss.backward()
-    optimizer.step()
-    scheduler.step()
+def make_worker(arm, seed):
+    if arm == "sa":
+        return kw.classical.SimulatedAnnealingOptimizer(...)
+    if arm == "fastsa":
+        from optimizers import FastSAOptimizer
+        return FastSAOptimizer(...)
+    if arm == "gibbs":
+        return GibbsSolver(size_limit=10, num_steps=100, rand_seed=seed)
+    raise ValueError(arm)
 ```
 
-```{note}
-The excerpt above is a simplified teaching skeleton, not the verbatim upstream file. It omits the multi-process shared-memory worker management of the original trainer.
+The same worker object is used in the positive phase (`condition_sample`) and the
+negative phase (`bm.sample`). `Trainer.train()` runs the official 101-step recipe with
+batch size 15, learning rate 0.02, weight decay 0.01, and `alpha=0.5`, `beta=10`.
+
+## Sampling and metrics
+
+Each trained model is sampled with its own worker and with Gibbs, 1000 raw solutions per
+combination. Duplicates are removed with `np.unique`. The helper metrics answer different
+questions:
+
+- `pairwise_hamming`: diversity of a candidate set;
+- `cluster_count`: whether high scores come from many modes or one collapsed mode;
+- `novelty_to_train`: minimum Hamming distance to the original training set.
+
+## How GARDN-SANDSTORM scoring works
+
+`ScoreChain` in `augment_score/run_augment_score.py` reproduces the discriminator chain
+from the GARDN-SANDSTORM repository. A binary vector `z` is decoded into a 137-nt sequence
+by the generator, converted to one-hot features together with a contact map, and passed
+to fold-specific discriminators. The reported score is `prediction_output_0`, the
+predicted ON value.
+
+Fold 93 is the **selection fold**: `argsort(-s93)[:top_k]` chooses the next training set.
+Fold 74 never participates in selection and is used only to test whether the gain
+transfers to a held-out discriminator. This distinction is why a fold-93 increase alone
+is not evidence of a real improvement.
+
+## Iteration helper
+
+`opt_bench/run_iter.py` chains the single-round recipe:
+
+```python
+for r in range(1, IT_ROUNDS + 1):
+    model = train_on(train_z, save_path, seed=10 + r)
+    z, x = sample_unique(model, seed=100 + r)
+    s93 = it_chain.on_value(z, fold="93")
+    keep = np.argsort(-s93)[:IT_TOP_K]
+    train_z = z[keep].copy()
 ```
 
-## Sampling workflow
-
-1. Load a trained checkpoint.
-2. Run block-Gibbs sampling to produce candidate vectors.
-3. Remove duplicate candidates.
-4. Project the candidate cloud with PCA together with the original data to check manifold coverage.
-5. Rank candidates with a **domain scorer external to the BM**.
-
-```{warning}
-The external scoring chain (external model repositories, fold-specific discriminators and their cached scores) is deliberately **not** reproduced here. The runnable notebook uses a clearly labelled **mock scorer** instead; no published number on this site is an experimental result.
-```
+Round 1 reuses the fastSA checkpoint produced by the single-round comparison; rounds 2 and
+3 retrain on the previous top-100 set. The loop records pool means, top-100 means on both
+folds, Hamming distance, cluster count, novelty and overlap with the previous round.
 
 ## Where to go next
 
-- **Lecture** → `Lectures / Tutorial 1 — BM generation`.
-- **Runnable notebook** → `Notebooks / Tutorial 1 — BM augmentation`.
-- **Full source** → [KPP on GitHub](https://github.com/qboson/kaiwu-pytorch-plugin).
+- **Explanation** → `Concepts / Fully connected Boltzmann machines`.
+- **Runnable code** → `Quick start / Boltzmann machine generation`.
+- **Upstream source** → [KPP on GitHub](https://github.com/qboson/kaiwu-pytorch-plugin).
+
+Code excerpts are derived from QBoson upstream sources under Apache-2.0.

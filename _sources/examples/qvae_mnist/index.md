@@ -1,37 +1,86 @@
-# Example — QVAE MNIST
+# QVAE MNIST
 
-This example is adapted from the open-source KPP `example/qvae_mnist/` project. It is the code companion to **Tutorial 3**. Only the generation and representation-learning path is covered; the anomaly-detection and single-cell case studies are out of scope for this release.
+This page explains the model and pipeline code called by the quick-start page. It follows
+the upstream `example/qvae_mnist` project. Generation and representation learning are in
+scope; anomaly-detection and single-cell variants are not.
 
-## Model components
+## Model architecture
+
+`BasicEncoder` maps a flattened image to the parameters of a discrete latent code. The
+code follows the DVAE++ construction: a Bernoulli variable `z` and an exponential
+smoothing variable `zeta`. `BasicDecoder` maps `(z, zeta)` back to image space.
+
+`MnistQVAE` combines them with a Boltzmann-machine prior over the latent code:
 
 ```python
-# Discrete latent variable with a trainable Boltzmann-machine prior
-encoder = BasicEncoder(...)      # x -> q(z|x), Bernoulli z + Exponential zeta
-decoder = BasicDecoder(...)      # (z, zeta) -> reconstructed x
-prior   = BoltzmannMachine(...)  # energy over latent codes
-
-# Q-ELBO: reconstruction + kl_beta * (BM energy of positive vs negative codes)
-loss = reconstruction_loss + kl_beta * bm_energy_gap(q_pos, q_neg)
+class MnistQVAE(QVAE):
+    def __init__(self, config, ...):
+        self.encoder = BasicEncoder(...)
+        self.decoder = BasicDecoder(...)
+        self.bm_prior = create_bm(...)
 ```
 
-## Two-phase training
+The training objective is a reconstruction term plus a BM-energy term. Positive codes come
+from the encoder; negative codes are drawn from the prior. The BM prior is updated on
+detached codes so it learns the aggregate latent distribution.
 
-1. Train the VAE with `q.detach()` so gradients flow to the encoder/decoder but not back into the prior update.
-2. Update the BM prior on detached latent codes so it learns the aggregate latent distribution.
-3. Repeat. Sampler choice (classical SA or hardware) does not change this interface.
+## Trainer and tuner
 
-## Downstream diagnostics
+`Trainer` loads MNIST, creates the model, and alternates two updates inside each epoch:
 
-- **Latent features** `q` fed to an MLP classifier.
-- **t-SNE** projection to inspect class separation.
-- **Reconstruction quality** and generated samples.
+1. update encoder and decoder from the Q-ELBO;
+2. update the BM prior from latent codes detached from the encoder.
 
-```{warning}
-No cached FID, accuracy or t-SNE figures are copied from the source material. Those values are bound to untracked output directories in the upstream project and cannot be reproduced from a clean checkout. All numbers on this teaching site are generated at build time by the runnable notebook with a self-contained setup.
+`ModelTuner` owns the optimisers and the step functions. The quick-start call is:
+
+```python
+trainer.train(run_tsne=True, generate_animation=False, tsne_interval=5)
 ```
+
+`t-SNE` is kept; the GIF animation is disabled because the site is static.
+
+## Feature extraction
+
+`FeatureExtractor` exposes the latent representation used downstream:
+
+```python
+features = trainer.extract_features(loader, feature_type="q")
+```
+
+`feature_type='q'` returns the discrete latent code; `zeta` is the alternative smoothed
+representation. The quick-start page uses `q`.
+
+## Downstream classifier and full pipeline
+
+`MLPClassifier` is a scikit-learn-style estimator with configurable hidden dimensions,
+learning rate, batch size and epochs. It is fitted on features extracted from the training
+loader and scored on features from the test loader.
+
+`get_full_pipeline(config)` wraps the complete workflow:
+
+```python
+pipeline = get_full_pipeline(config=config)
+pipeline.fit(X_train_raw, y_train_raw)
+accuracy = pipeline.score(X_test_raw, y_test_raw)
+```
+
+Internally it trains the Q-VAE, extracts features and trains the MLP classifier. This is
+the second path shown in the quick-start page.
+
+## Diagnostics
+
+- `generate_qvae_images()` draws a generation grid from the trained decoder.
+- `generate_qvae_samples()` and `evaluate_qvae_fid()` compute FID against real test images.
+- `get_real_images()` supplies the reference set.
+- t-SNE and loss curves come from the trainer.
+
+All displayed values are outputs of the recorded run; no cached FID or accuracy figure is
+copied from the source project.
 
 ## Where to go next
 
-- **Lecture** → `Lectures / Tutorial 3 — Q-VAE on MNIST`.
-- **Runnable notebook** → `Notebooks / Tutorial 3 — QVAE MNIST`.
-- **Full source** → [KPP on GitHub](https://github.com/qboson/kaiwu-pytorch-plugin).
+- **Explanation** → `Concepts / Q-VAE on MNIST`.
+- **Runnable code** → `Quick start / QVAE MNIST`.
+- **Upstream source** → [KPP on GitHub](https://github.com/qboson/kaiwu-pytorch-plugin).
+
+Code excerpts are derived from QBoson upstream sources under Apache-2.0.

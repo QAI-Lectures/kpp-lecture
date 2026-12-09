@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Example — RBM Digits &#8212; Quantum AI Lectures — KPP</title>
+    <title>RBM digits &#8212; Quantum AI Lectures — KPP</title>
   
   
   
@@ -63,8 +63,8 @@
     <link rel="canonical" href="https://qai-lectures.github.io/kpp-lecture/examples/rbm_digits/index.html" />
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Example — QVAE MNIST" href="../qvae_mnist/index.html" />
-    <link rel="prev" title="Example — BM Generation" href="../bm_generation/index.html" />
+    <link rel="next" title="QVAE MNIST" href="../qvae_mnist/index.html" />
+    <link rel="prev" title="Boltzmann machine generation" href="../bm_generation/index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   </head>
@@ -182,23 +182,23 @@
                 </a>
             </li>
         </ul>
-        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Lectures</span></p>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Concepts</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../../lectures/tutorial1-bm-generation.html">Tutorial 1 — Fully Connected Boltzmann Machine</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../lectures/tutorial2-rbm-digits.html">Tutorial 2 — RBM Feature Learning</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../lectures/tutorial3-qvae-mnist.html">Tutorial 3 — Q-VAE on MNIST</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../lectures/bm_generation.html">Fully connected Boltzmann machines</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../lectures/rbm_digits.html">RBM feature learning</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../lectures/qvae_mnist.html">Q-VAE on MNIST</a></li>
 </ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Examples</span></p>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Code walkthroughs</span></p>
 <ul class="current nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../bm_generation/index.html">BM Generation</a></li>
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">RBM Digits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../bm_generation/index.html">Boltzmann machine generation</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">RBM digits</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../qvae_mnist/index.html">QVAE MNIST</a></li>
 </ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks</span></p>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Quick start</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../../notebooks/tutorial1-bm-augmentation.html">Notebook 1 — BM Augmentation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../notebooks/tutorial2-rbm-digits.html">Notebook 2 — RBM Digits</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../notebooks/tutorial3-qvae-mnist.html">Notebook 3 — QVAE MNIST</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/bm_generation.html">Boltzmann machine generation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/rbm_digits.html">RBM digits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/qvae_mnist.html">QVAE MNIST</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Datasets</span></p>
 <ul class="nav bd-sidenav">
@@ -405,7 +405,7 @@ document.write(`
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>Example — RBM Digits</h1>
+    <h1>RBM digits</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -415,7 +415,9 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-the-code-does">What the code does</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#project-layout">Project layout</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rbmrunner-architecture">RBMRunner architecture</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#two-ways-to-use-it">Two ways to use it</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#artefacts-to-inspect">Artefacts to inspect</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-go-next">Where to go next</a></li>
 </ul>
@@ -429,50 +431,80 @@ document.write(`
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section class="tex2jax_ignore mathjax_ignore" id="example-rbm-digits">
-<h1>Example — RBM Digits<a class="headerlink" href="#example-rbm-digits" title="Link to this heading">#</a></h1>
-<p>This example is adapted from the open-source KPP <code class="docutils literal notranslate"><span class="pre">example/rbm_digits/</span></code> project. It is the code companion to <strong>Tutorial 2</strong>. The DBN extension of the original session is out of scope here.</p>
-<section id="what-the-code-does">
-<h2>What the code does<a class="headerlink" href="#what-the-code-does" title="Link to this heading">#</a></h2>
-<p>A restricted Boltzmann machine is trained without labels on digit vectors, then used as a feature extractor for a linear classifier.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_digits</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pipeline</span>
-
-<span class="c1"># 64-d digit vectors, optionally augmented by four translations</span>
-<span class="n">X</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">load_digits</span><span class="p">(</span><span class="n">return_X_y</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-
-<span class="c1"># RBMRunner is a sklearn-compatible estimator: fit() trains the RBM,</span>
-<span class="c1"># transform() returns the hidden-unit features.</span>
-<span class="n">model</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">([</span>
-    <span class="p">(</span><span class="s2">&quot;rbm&quot;</span><span class="p">,</span> <span class="n">RBMRunner</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">n_iter</span><span class="o">=</span><span class="mi">20</span><span class="p">)),</span>
-    <span class="p">(</span><span class="s2">&quot;clf&quot;</span><span class="p">,</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">)),</span>
-<span class="p">])</span>
-<span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
-<span class="n">score</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">)</span>
+  <section class="tex2jax_ignore mathjax_ignore" id="rbm-digits">
+<h1>RBM digits<a class="headerlink" href="#rbm-digits" title="Link to this heading">#</a></h1>
+<p>This page explains the code called by the quick-start page. It follows the upstream
+<code class="docutils literal notranslate"><span class="pre">example/rbm_digits</span></code> project. The DBN extension is not part of this release.</p>
+<section id="project-layout">
+<h2>Project layout<a class="headerlink" href="#project-layout" title="Link to this heading">#</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>_rbm/
+  rbm_digits.py       RBMRunner: data, training, feature extraction, plots
+  rbm_classifier.py   train_classifier(): Pipeline and raw-pixel baseline
 </pre></div>
 </div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p><code class="docutils literal notranslate"><span class="pre">RBMRunner</span></code> above stands for the upstream <code class="docutils literal notranslate"><span class="pre">RestrictedBoltzmannMachine</span></code> wrapper. The snippet is a teaching skeleton; the runnable notebook implements the same idea with a self-contained NumPy RBM.</p>
+</section>
+<section id="rbmrunner-architecture">
+<h2>RBMRunner architecture<a class="headerlink" href="#rbmrunner-architecture" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">RBMRunner</span></code> is a scikit-learn-compatible estimator: it inherits <code class="docutils literal notranslate"><span class="pre">TransformerMixin</span></code> and
+<code class="docutils literal notranslate"><span class="pre">BaseEstimator</span></code> and implements <code class="docutils literal notranslate"><span class="pre">fit</span></code>, <code class="docutils literal notranslate"><span class="pre">transform</span></code>, and <code class="docutils literal notranslate"><span class="pre">load_data</span></code>.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">__init__</span></code> selects the sampler. <code class="docutils literal notranslate"><span class="pre">use_cim=False</span></code> uses
+<code class="docutils literal notranslate"><span class="pre">SimulatedAnnealingOptimizer(alpha=0.999,</span> <span class="pre">size_limit=100)</span></code>; the CIM branch is retained but
+not executed here.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">load_data()</span></code> splits the digits first, then augments <strong>only the training set</strong> by four
+translations. <code class="docutils literal notranslate"><span class="pre">MinMaxScaler</span></code> is fitted on augmented training data and applied to the
+untouched test set.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fit()</span></code> builds <code class="docutils literal notranslate"><span class="pre">RestrictedBoltzmannMachine(n_visible,</span> <span class="pre">n_components)</span></code>, then for each batch
+calls <code class="docutils literal notranslate"><span class="pre">get_hidden()</span></code> for the positive phase and <code class="docutils literal notranslate"><span class="pre">sample(sampler)</span></code> for the negative phase.
+The objective is <code class="docutils literal notranslate"><span class="pre">rbm.objective(x,</span> <span class="pre">s)</span></code> plus weight and bias decay.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">transform()</span></code> calls <code class="docutils literal notranslate"><span class="pre">rbm.get_hidden()</span></code> and returns the columns after <code class="docutils literal notranslate"><span class="pre">num_visible</span></code>, i.e.
+the hidden-unit features.</p></li>
+</ul>
+<p>Core update:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">x</span> <span class="o">=</span> <span class="n">rbm</span><span class="o">.</span><span class="n">get_hidden</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">rbm</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sampler</span><span class="p">)</span>
+<span class="n">w_weight_decay</span> <span class="o">=</span> <span class="mf">0.02</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">rbm</span><span class="o">.</span><span class="n">quadratic_coef</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">b_weight_decay</span> <span class="o">=</span> <span class="mf">0.05</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">rbm</span><span class="o">.</span><span class="n">linear_bias</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">objective</span> <span class="o">=</span> <span class="n">rbm</span><span class="o">.</span><span class="n">objective</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span> <span class="o">+</span> <span class="n">w_weight_decay</span> <span class="o">+</span> <span class="n">b_weight_decay</span>
+<span class="n">objective</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+<span class="n">opt_rbm</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+</pre></div>
 </div>
+</section>
+<section id="two-ways-to-use-it">
+<h2>Two ways to use it<a class="headerlink" href="#two-ways-to-use-it" title="Link to this heading">#</a></h2>
+<p>Direct feature extraction:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">runner</span> <span class="o">=</span> <span class="n">RBMRunner</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">n_iter</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+<span class="n">runner</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span>
+<span class="n">H_train</span> <span class="o">=</span> <span class="n">runner</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Pipeline with a downstream classifier:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">logistic</span> <span class="o">=</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">C</span><span class="o">=</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">classifier</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">(</span><span class="n">steps</span><span class="o">=</span><span class="p">[(</span><span class="s2">&quot;rbm&quot;</span><span class="p">,</span> <span class="n">runner</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;logistic&quot;</span><span class="p">,</span> <span class="n">logistic</span><span class="p">)])</span>
+<span class="n">classifier</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">train_classifier()</span></code> runs that pipeline and also fits a raw-pixel logistic regression on
+the same split, so the printed accuracies compare learned features against the original
+64-dimensional input.</p>
 </section>
 <section id="artefacts-to-inspect">
 <h2>Artefacts to inspect<a class="headerlink" href="#artefacts-to-inspect" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><strong>Learned weights</strong> — small stroke-like filters over the 8×8 grid.</p></li>
-<li><p><strong>Confusion matrix</strong> — shows which digit pairs the learned features confuse.</p></li>
-<li><p><strong>Baseline comparison</strong> — the same classifier trained on raw pixels.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">plot_weights()</span></code> shows the learned <code class="docutils literal notranslate"><span class="pre">quadratic_coef</span></code> as 8x8 filters.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">plot_confusion_matrix()</span></code> shows errors of the RBM-feature classifier.</p></li>
+<li><p>The raw-pixel baseline is the control, not a second model trained on hidden features.</p></li>
 </ul>
-<p>No cached accuracy values or figures are copied from the source material. The notebook produces its own numbers at build time.</p>
 </section>
 <section id="where-to-go-next">
 <h2>Where to go next<a class="headerlink" href="#where-to-go-next" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><strong>Lecture</strong> → <code class="docutils literal notranslate"><span class="pre">Lectures</span> <span class="pre">/</span> <span class="pre">Tutorial</span> <span class="pre">2</span> <span class="pre">—</span> <span class="pre">RBM</span> <span class="pre">feature</span> <span class="pre">learning</span></code>.</p></li>
-<li><p><strong>Runnable notebook</strong> → <code class="docutils literal notranslate"><span class="pre">Notebooks</span> <span class="pre">/</span> <span class="pre">Tutorial</span> <span class="pre">2</span> <span class="pre">—</span> <span class="pre">RBM</span> <span class="pre">digits</span></code>.</p></li>
-<li><p><strong>Full source</strong> → <a class="reference external" href="https://github.com/qboson/kaiwu-pytorch-plugin">KPP on GitHub</a>.</p></li>
+<li><p><strong>Explanation</strong> → <code class="docutils literal notranslate"><span class="pre">Concepts</span> <span class="pre">/</span> <span class="pre">RBM</span> <span class="pre">feature</span> <span class="pre">learning</span></code>.</p></li>
+<li><p><strong>Runnable code</strong> → <code class="docutils literal notranslate"><span class="pre">Quick</span> <span class="pre">start</span> <span class="pre">/</span> <span class="pre">RBM</span> <span class="pre">digits</span></code>.</p></li>
+<li><p><strong>Upstream source</strong> → <a class="reference external" href="https://github.com/qboson/kaiwu-pytorch-plugin">KPP on GitHub</a>.</p></li>
 </ul>
+<p>Code excerpts are derived from QBoson upstream sources under Apache-2.0.</p>
 </section>
 </section>
 
@@ -512,7 +544,7 @@ document.write(`
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Example — BM Generation</p>
+        <p class="prev-next-title">Boltzmann machine generation</p>
       </div>
     </a>
     <a class="right-next"
@@ -520,7 +552,7 @@ document.write(`
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Example — QVAE MNIST</p>
+        <p class="prev-next-title">QVAE MNIST</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -540,7 +572,9 @@ document.write(`
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-the-code-does">What the code does</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#project-layout">Project layout</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rbmrunner-architecture">RBMRunner architecture</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#two-ways-to-use-it">Two ways to use it</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#artefacts-to-inspect">Artefacts to inspect</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-go-next">Where to go next</a></li>
 </ul>

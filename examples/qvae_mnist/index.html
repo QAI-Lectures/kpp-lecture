@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Example — QVAE MNIST &#8212; Quantum AI Lectures — KPP</title>
+    <title>QVAE MNIST &#8212; Quantum AI Lectures — KPP</title>
   
   
   
@@ -63,8 +63,8 @@
     <link rel="canonical" href="https://qai-lectures.github.io/kpp-lecture/examples/qvae_mnist/index.html" />
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Tutorial 1 — BM sequence augmentation (synthetic teaching version)" href="../../notebooks/tutorial1-bm-augmentation.html" />
-    <link rel="prev" title="Example — RBM Digits" href="../rbm_digits/index.html" />
+    <link rel="next" title="Boltzmann machine generation" href="../../notebooks/bm_generation.html" />
+    <link rel="prev" title="RBM digits" href="../rbm_digits/index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   </head>
@@ -182,23 +182,23 @@
                 </a>
             </li>
         </ul>
-        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Lectures</span></p>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Concepts</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../../lectures/tutorial1-bm-generation.html">Tutorial 1 — Fully Connected Boltzmann Machine</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../lectures/tutorial2-rbm-digits.html">Tutorial 2 — RBM Feature Learning</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../lectures/tutorial3-qvae-mnist.html">Tutorial 3 — Q-VAE on MNIST</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../lectures/bm_generation.html">Fully connected Boltzmann machines</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../lectures/rbm_digits.html">RBM feature learning</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../lectures/qvae_mnist.html">Q-VAE on MNIST</a></li>
 </ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Examples</span></p>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Code walkthroughs</span></p>
 <ul class="current nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../bm_generation/index.html">BM Generation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../rbm_digits/index.html">RBM Digits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../bm_generation/index.html">Boltzmann machine generation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../rbm_digits/index.html">RBM digits</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">QVAE MNIST</a></li>
 </ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks</span></p>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Quick start</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../../notebooks/tutorial1-bm-augmentation.html">Notebook 1 — BM Augmentation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../notebooks/tutorial2-rbm-digits.html">Notebook 2 — RBM Digits</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../notebooks/tutorial3-qvae-mnist.html">Notebook 3 — QVAE MNIST</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/bm_generation.html">Boltzmann machine generation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/rbm_digits.html">RBM digits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/qvae_mnist.html">QVAE MNIST</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Datasets</span></p>
 <ul class="nav bd-sidenav">
@@ -405,7 +405,7 @@ document.write(`
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>Example — QVAE MNIST</h1>
+    <h1>QVAE MNIST</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -415,9 +415,11 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#model-components">Model components</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#two-phase-training">Two-phase training</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#downstream-diagnostics">Downstream diagnostics</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#model-architecture">Model architecture</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#trainer-and-tuner">Trainer and tuner</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feature-extraction">Feature extraction</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#downstream-classifier-and-full-pipeline">Downstream classifier and full pipeline</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#diagnostics">Diagnostics</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-go-next">Where to go next</a></li>
 </ul>
             </nav>
@@ -430,48 +432,83 @@ document.write(`
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section class="tex2jax_ignore mathjax_ignore" id="example-qvae-mnist">
-<h1>Example — QVAE MNIST<a class="headerlink" href="#example-qvae-mnist" title="Link to this heading">#</a></h1>
-<p>This example is adapted from the open-source KPP <code class="docutils literal notranslate"><span class="pre">example/qvae_mnist/</span></code> project. It is the code companion to <strong>Tutorial 3</strong>. Only the generation and representation-learning path is covered; the anomaly-detection and single-cell case studies are out of scope for this release.</p>
-<section id="model-components">
-<h2>Model components<a class="headerlink" href="#model-components" title="Link to this heading">#</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Discrete latent variable with a trainable Boltzmann-machine prior</span>
-<span class="n">encoder</span> <span class="o">=</span> <span class="n">BasicEncoder</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>      <span class="c1"># x -&gt; q(z|x), Bernoulli z + Exponential zeta</span>
-<span class="n">decoder</span> <span class="o">=</span> <span class="n">BasicDecoder</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>      <span class="c1"># (z, zeta) -&gt; reconstructed x</span>
-<span class="n">prior</span>   <span class="o">=</span> <span class="n">BoltzmannMachine</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>  <span class="c1"># energy over latent codes</span>
-
-<span class="c1"># Q-ELBO: reconstruction + kl_beta * (BM energy of positive vs negative codes)</span>
-<span class="n">loss</span> <span class="o">=</span> <span class="n">reconstruction_loss</span> <span class="o">+</span> <span class="n">kl_beta</span> <span class="o">*</span> <span class="n">bm_energy_gap</span><span class="p">(</span><span class="n">q_pos</span><span class="p">,</span> <span class="n">q_neg</span><span class="p">)</span>
+  <section class="tex2jax_ignore mathjax_ignore" id="qvae-mnist">
+<h1>QVAE MNIST<a class="headerlink" href="#qvae-mnist" title="Link to this heading">#</a></h1>
+<p>This page explains the model and pipeline code called by the quick-start page. It follows
+the upstream <code class="docutils literal notranslate"><span class="pre">example/qvae_mnist</span></code> project. Generation and representation learning are in
+scope; anomaly-detection and single-cell variants are not.</p>
+<section id="model-architecture">
+<h2>Model architecture<a class="headerlink" href="#model-architecture" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">BasicEncoder</span></code> maps a flattened image to the parameters of a discrete latent code. The
+code follows the DVAE++ construction: a Bernoulli variable <code class="docutils literal notranslate"><span class="pre">z</span></code> and an exponential
+smoothing variable <code class="docutils literal notranslate"><span class="pre">zeta</span></code>. <code class="docutils literal notranslate"><span class="pre">BasicDecoder</span></code> maps <code class="docutils literal notranslate"><span class="pre">(z,</span> <span class="pre">zeta)</span></code> back to image space.</p>
+<p><code class="docutils literal notranslate"><span class="pre">MnistQVAE</span></code> combines them with a Boltzmann-machine prior over the latent code:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">MnistQVAE</span><span class="p">(</span><span class="n">QVAE</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="o">...</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">encoder</span> <span class="o">=</span> <span class="n">BasicEncoder</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">decoder</span> <span class="o">=</span> <span class="n">BasicDecoder</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">bm_prior</span> <span class="o">=</span> <span class="n">create_bm</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>
 </pre></div>
 </div>
+<p>The training objective is a reconstruction term plus a BM-energy term. Positive codes come
+from the encoder; negative codes are drawn from the prior. The BM prior is updated on
+detached codes so it learns the aggregate latent distribution.</p>
 </section>
-<section id="two-phase-training">
-<h2>Two-phase training<a class="headerlink" href="#two-phase-training" title="Link to this heading">#</a></h2>
+<section id="trainer-and-tuner">
+<h2>Trainer and tuner<a class="headerlink" href="#trainer-and-tuner" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">Trainer</span></code> loads MNIST, creates the model, and alternates two updates inside each epoch:</p>
 <ol class="arabic simple">
-<li><p>Train the VAE with <code class="docutils literal notranslate"><span class="pre">q.detach()</span></code> so gradients flow to the encoder/decoder but not back into the prior update.</p></li>
-<li><p>Update the BM prior on detached latent codes so it learns the aggregate latent distribution.</p></li>
-<li><p>Repeat. Sampler choice (classical SA or hardware) does not change this interface.</p></li>
+<li><p>update encoder and decoder from the Q-ELBO;</p></li>
+<li><p>update the BM prior from latent codes detached from the encoder.</p></li>
 </ol>
-</section>
-<section id="downstream-diagnostics">
-<h2>Downstream diagnostics<a class="headerlink" href="#downstream-diagnostics" title="Link to this heading">#</a></h2>
-<ul class="simple">
-<li><p><strong>Latent features</strong> <code class="docutils literal notranslate"><span class="pre">q</span></code> fed to an MLP classifier.</p></li>
-<li><p><strong>t-SNE</strong> projection to inspect class separation.</p></li>
-<li><p><strong>Reconstruction quality</strong> and generated samples.</p></li>
-</ul>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>No cached FID, accuracy or t-SNE figures are copied from the source material. Those values are bound to untracked output directories in the upstream project and cannot be reproduced from a clean checkout. All numbers on this teaching site are generated at build time by the runnable notebook with a self-contained setup.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ModelTuner</span></code> owns the optimisers and the step functions. The quick-start call is:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">trainer</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">run_tsne</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">generate_animation</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">tsne_interval</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+</pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">t-SNE</span></code> is kept; the GIF animation is disabled because the site is static.</p>
+</section>
+<section id="feature-extraction">
+<h2>Feature extraction<a class="headerlink" href="#feature-extraction" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">FeatureExtractor</span></code> exposes the latent representation used downstream:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">features</span> <span class="o">=</span> <span class="n">trainer</span><span class="o">.</span><span class="n">extract_features</span><span class="p">(</span><span class="n">loader</span><span class="p">,</span> <span class="n">feature_type</span><span class="o">=</span><span class="s2">&quot;q&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">feature_type='q'</span></code> returns the discrete latent code; <code class="docutils literal notranslate"><span class="pre">zeta</span></code> is the alternative smoothed
+representation. The quick-start page uses <code class="docutils literal notranslate"><span class="pre">q</span></code>.</p>
+</section>
+<section id="downstream-classifier-and-full-pipeline">
+<h2>Downstream classifier and full pipeline<a class="headerlink" href="#downstream-classifier-and-full-pipeline" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">MLPClassifier</span></code> is a scikit-learn-style estimator with configurable hidden dimensions,
+learning rate, batch size and epochs. It is fitted on features extracted from the training
+loader and scored on features from the test loader.</p>
+<p><code class="docutils literal notranslate"><span class="pre">get_full_pipeline(config)</span></code> wraps the complete workflow:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pipeline</span> <span class="o">=</span> <span class="n">get_full_pipeline</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
+<span class="n">pipeline</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train_raw</span><span class="p">,</span> <span class="n">y_train_raw</span><span class="p">)</span>
+<span class="n">accuracy</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">X_test_raw</span><span class="p">,</span> <span class="n">y_test_raw</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Internally it trains the Q-VAE, extracts features and trains the MLP classifier. This is
+the second path shown in the quick-start page.</p>
+</section>
+<section id="diagnostics">
+<h2>Diagnostics<a class="headerlink" href="#diagnostics" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">generate_qvae_images()</span></code> draws a generation grid from the trained decoder.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">generate_qvae_samples()</span></code> and <code class="docutils literal notranslate"><span class="pre">evaluate_qvae_fid()</span></code> compute FID against real test images.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">get_real_images()</span></code> supplies the reference set.</p></li>
+<li><p>t-SNE and loss curves come from the trainer.</p></li>
+</ul>
+<p>All displayed values are outputs of the recorded run; no cached FID or accuracy figure is
+copied from the source project.</p>
 </section>
 <section id="where-to-go-next">
 <h2>Where to go next<a class="headerlink" href="#where-to-go-next" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><strong>Lecture</strong> → <code class="docutils literal notranslate"><span class="pre">Lectures</span> <span class="pre">/</span> <span class="pre">Tutorial</span> <span class="pre">3</span> <span class="pre">—</span> <span class="pre">Q-VAE</span> <span class="pre">on</span> <span class="pre">MNIST</span></code>.</p></li>
-<li><p><strong>Runnable notebook</strong> → <code class="docutils literal notranslate"><span class="pre">Notebooks</span> <span class="pre">/</span> <span class="pre">Tutorial</span> <span class="pre">3</span> <span class="pre">—</span> <span class="pre">QVAE</span> <span class="pre">MNIST</span></code>.</p></li>
-<li><p><strong>Full source</strong> → <a class="reference external" href="https://github.com/qboson/kaiwu-pytorch-plugin">KPP on GitHub</a>.</p></li>
+<li><p><strong>Explanation</strong> → <code class="docutils literal notranslate"><span class="pre">Concepts</span> <span class="pre">/</span> <span class="pre">Q-VAE</span> <span class="pre">on</span> <span class="pre">MNIST</span></code>.</p></li>
+<li><p><strong>Runnable code</strong> → <code class="docutils literal notranslate"><span class="pre">Quick</span> <span class="pre">start</span> <span class="pre">/</span> <span class="pre">QVAE</span> <span class="pre">MNIST</span></code>.</p></li>
+<li><p><strong>Upstream source</strong> → <a class="reference external" href="https://github.com/qboson/kaiwu-pytorch-plugin">KPP on GitHub</a>.</p></li>
 </ul>
+<p>Code excerpts are derived from QBoson upstream sources under Apache-2.0.</p>
 </section>
 </section>
 
@@ -511,15 +548,15 @@ document.write(`
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Example — RBM Digits</p>
+        <p class="prev-next-title">RBM digits</p>
       </div>
     </a>
     <a class="right-next"
-       href="../../notebooks/tutorial1-bm-augmentation.html"
+       href="../../notebooks/bm_generation.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Tutorial 1 — BM sequence augmentation (synthetic teaching version)</p>
+        <p class="prev-next-title">Boltzmann machine generation</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -539,9 +576,11 @@ document.write(`
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#model-components">Model components</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#two-phase-training">Two-phase training</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#downstream-diagnostics">Downstream diagnostics</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#model-architecture">Model architecture</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#trainer-and-tuner">Trainer and tuner</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feature-extraction">Feature extraction</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#downstream-classifier-and-full-pipeline">Downstream classifier and full pipeline</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#diagnostics">Diagnostics</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-go-next">Where to go next</a></li>
 </ul>
   </nav></div>
