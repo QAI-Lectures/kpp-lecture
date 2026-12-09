@@ -1,43 +1,44 @@
-# QAI-Lectures site template
+# Quantum AI Lectures — KPP
 
-A course-agnostic Jupyter Book v1 site skeleton matching
-[Math4ML](https://healthml.github.io/Math4ML/)'s layout. This repository is marked as a
-GitHub **template**; use *Use this template* to create a new lecture site.
-
-The default branch holds **only self-written and placeholder content** — no course-derived
-material. Add course content on `main` (or a dedicated content branch) in the new repo.
+A Jupyter Book v1 lecture site for the QAI-Lectures org. This repository is an example
+instance created from the `QAI-Lectures/template-site` GitHub template.
 
 ## Layout
 
-- `book/` — main book root (`_config.yml`, `_toc.yml`, `index.md`, `assets/`, `lectures/`,
-  `examples/`, `datasets/`, `references.bib`)
+- `book/` — main book root (`_config.yml`, `_toc.yml`, `index.md`, `assets/`, `_static/`,
+  `lectures/`, `examples/`, `datasets/`, `references.bib`)
 - `drafts/` — independent second book
 - `deploy.sh` — `jupyter-book build` + `ghp-import`
 - `requirements.txt` — pinned Jupyter Book **v1** stack
 
-## Placeholders to replace in each new instance
+`book/_static/custom.css` keeps the placeholder navbar logo at a compact height. Replace
+`book/assets/logo.png` with the course mark when one is available.
 
-| File | Placeholder | Example (`kpp-lecture`) |
-|---|---|---|
-| `book/_config.yml` | `title: Quantum AI Lectures — <COURSE>` | `Quantum AI Lectures — KPP` |
-| `book/_config.yml` | `repository.url: .../ <REPO>` | `https://github.com/QAI-Lectures/kpp-lecture` |
-| `book/_config.yml` | `repository.branch` | `main` or `kpp-content` |
-| `book/_config.yml` | `html.baseurl: .../ <REPO>/` | `https://qai-lectures.github.io/kpp-lecture/` |
-| `drafts/_config.yml` | `baseurl: .../ <REPO>/drafts/` | `.../kpp-lecture/drafts/` |
-| `book/assets/logo.png` | placeholder image | official course mark |
+## Content
 
-## Reuse
+- `book/lectures/` — theory pages; still placeholders in this release.
+- `book/examples/bm_gen/` — scoring concept page plus a runnable, synthetic demo notebook.
+  All notebook values are generated at build time; no cached experimental results are
+  published.
+- `book/datasets/` — reserved, currently a placeholder.
 
-`kpp-lecture` is the first example instance. The same skeleton is intended to be reused
-for `ml`, `quantum_ml`, `qml`, `qc`, `qec`, and other lecture series; do not hard-code
-KPP-specific values here.
+## Source and attribution
+
+Material on this site is derived from the open-source
+[Kaiwu-PyTorch-Plugin (KPP)](https://github.com/qboson/kaiwu-pytorch-plugin) project:
+
+> Copyright (C) 2022-2025 Beijing QBoson Quantum Technology Co., Ltd.  
+> SPDX-License-Identifier: Apache-2.0
+
+KPP is distributed under the Apache License 2.0; the upstream `LICENSE` and `NOTICE` files
+are the authoritative attribution for any code or text carried over from that project.
 
 ## Build locally
 
 ```bash
 python -m pip install -r requirements.txt
-bash deploy.sh   # publishes to gh-pages; for a local check run: jupyter-book build book/
+jupyter-book build book/                      # local check
+bash deploy.sh                                # publishes to gh-pages
 ```
 
-Architecture decisions and the terminology baseline live in the WorkBuddy build workspace
-(`kpp-site-build/`), not in this template.
+Published site: <https://qai-lectures.github.io/kpp-lecture/>.

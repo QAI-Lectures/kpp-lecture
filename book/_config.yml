@@ -1,4 +1,4 @@
-# Generic QAI-Lectures site template — Jupyter Book v1 conventions (Math4ML parity).
+# Quantum AI Lectures — KPP: Jupyter Book v1 conventions.
 # Learn more at https://jupyterbook.org/customize/config.html
 #
 # TEMPLATE PLACEHOLDERS — replace on every new instance:
@@ -14,7 +14,7 @@ author: QAI-Lectures
 logo: assets/logo.png
 
 execute:
-  execute_notebooks: cache   # Math4ML parity: pre-rendered outputs, zero reader wait
+  execute_notebooks: cache   # pre-rendered outputs, zero reader wait
   timeout: 120
 
 latex:

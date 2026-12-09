@@ -1,6 +1,6 @@
 # Drafts
 
-Unfinished material lives in this separate book, following Math4ML's `drafts/` pattern.
+Unfinished material lives in this separate book.
 Nothing is staged here in version 1.
 
 ```{tableofcontents}

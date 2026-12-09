@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Math4ML-parity local deploy. Run from the repo root.
+# Local deploy. Run from the repo root.
 set -euo pipefail
 jupyter-book clean book/
 jupyter-book build book/

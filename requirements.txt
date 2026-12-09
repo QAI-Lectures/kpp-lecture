@@ -1,4 +1,4 @@
-# Jupyter Book v1 — same stack generation as Math4ML.
+# Jupyter Book v1 toolchain.
 # Pinned for reproducibility: JB v2 uses myst.yml and is NOT config-compatible.
 jupyter-book==1.0.4.post1
 ghp-import==2.1.0

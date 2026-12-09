@@ -1,0 +1,5 @@
+/* Keep the navbar placeholder logo proportional to the site title. */
+.navbar-brand .logo__image {
+  height: 2rem;
+  width: auto;
+}
