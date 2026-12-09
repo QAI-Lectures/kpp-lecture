@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Quantum AI Lectures — KPP &#8212; Quantum AI Lectures — KPP</title>
+    <title>Preface &#8212; Quantum AI Lectures — KPP</title>
   
   
   
@@ -36,6 +36,7 @@
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
     <link rel="stylesheet" type="text/css" href="_static/proof.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=4529bd85" />
   
   <!-- Pre-loaded scripts that we'll load fully later -->
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" />
@@ -180,7 +181,7 @@
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1 current active">
                 <a class="reference internal" href="#">
-                    Quantum AI Lectures — KPP
+                    Preface
                 </a>
             </li>
         </ul>
@@ -388,7 +389,9 @@ document.write(`
   </button>
 `);
 </script>
-
+<button class="sidebar-toggle secondary-toggle btn btn-sm" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
 </div></div>
       
     </div>
@@ -399,11 +402,25 @@ document.write(`
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>Quantum AI Lectures — KPP</h1>
+    <h1>Preface</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
             
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-these-foundations">Why these foundations?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#source-and-attribution">Source and attribution</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scope-of-this-release">Scope of this release</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-this-book-is-built">How this book is built</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-of-contents">Table of Contents</a><ul class="nav section-nav flex-column">
+</ul>
+</li>
+</ul>
+            </nav>
         </div>
     </div>
 </div>
@@ -413,19 +430,73 @@ document.write(`
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section class="tex2jax_ignore mathjax_ignore" id="quantum-ai-lectures-kpp">
-<h1>Quantum AI Lectures — KPP<a class="headerlink" href="#quantum-ai-lectures-kpp" title="Link to this heading">#</a></h1>
-<p>A reusable Jupyter Book site template for the QAI-Lectures org. The default branch holds
-<strong>no course-derived content</strong> — only self-written and placeholder pages. Real lectures
-and examples are added on a dedicated content branch (or directly on <code class="docutils literal notranslate"><span class="pre">main</span></code>, if the
-course has no copyright-sensitive material).</p>
-<p>The layout follows <a class="reference external" href="https://healthml.github.io/Math4ML/">Math4ML</a>: a <code class="docutils literal notranslate"><span class="pre">book/</span></code> book root,
-an independent <code class="docutils literal notranslate"><span class="pre">drafts/</span></code> book, reserved <code class="docutils literal notranslate"><span class="pre">examples</span></code>/<code class="docutils literal notranslate"><span class="pre">datasets</span></code> parts, and <code class="docutils literal notranslate"><span class="pre">execute:</span> <span class="pre">cache</span></code>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">kpp-lecture</span></code> is the first <strong>example instance</strong> of this template. The template itself is
-course-agnostic and is intended to be reused for <code class="docutils literal notranslate"><span class="pre">ml</span></code>, <code class="docutils literal notranslate"><span class="pre">quantum_ml</span></code>, <code class="docutils literal notranslate"><span class="pre">qml</span></code>, <code class="docutils literal notranslate"><span class="pre">qc</span></code>, <code class="docutils literal notranslate"><span class="pre">qec</span></code>,
-and other lecture series — do not hard-code KPP-specific values here.</p>
-<p>The top-left <code class="docutils literal notranslate"><span class="pre">logo</span></code> in <code class="docutils literal notranslate"><span class="pre">_config.yml</span></code> points to <code class="docutils literal notranslate"><span class="pre">assets/logo.png</span></code>, a <strong>placeholder</strong> asset
-that must be replaced before a course goes public.</p>
+  <section class="tex2jax_ignore mathjax_ignore" id="preface">
+<h1>Preface<a class="headerlink" href="#preface" title="Link to this heading">#</a></h1>
+<p>Welcome to <strong>Quantum AI Lectures (KPP)</strong>, a hands-on teaching site for quantum machine
+learning in the QAI-Lectures org. This first release focuses narrowly on two foundations:</p>
+<ul class="simple">
+<li><p><strong>Boltzmann machines and restricted Boltzmann machines</strong> — energy-based models, the
+Boltzmann distribution, partition functions, contrastive divergence and Gibbs sampling.</p></li>
+<li><p><strong>Q-VAE for anomaly detection</strong> — a quantum variational autoencoder scored by free
+energy, with energy-supervised training and threshold-based evaluation.</p></li>
+</ul>
+<p>Theory is collected in <strong>Lectures</strong>, runnable material in <strong>Examples</strong>, and small
+self-contained data in <strong>Datasets</strong>. These three parts are the reserved structure of the
+site and are populated incrementally.</p>
+<section id="why-these-foundations">
+<h2>Why these foundations?<a class="headerlink" href="#why-these-foundations" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Energy-based modelling</strong> gives one language for expressing a probability distribution
+through a scalar energy function, and for connecting generative models with
+optimization.</p></li>
+<li><p><strong>Boltzmann machines</strong> make sampling the central computational primitive. Contrastive
+divergence and block-Gibbs sampling show how a model can be trained when the partition
+function is intractable, and why quantum samplers are studied as an alternative.</p></li>
+<li><p><strong>Variational autoencoders</strong> turn the same energy view into a representation-learning
+objective. The Q-VAE example uses free energy both as a training signal and as an
+anomaly score, linking the generative and discriminating sides of the course.</p></li>
+</ul>
+<p>Jupyter Book keeps theory and code side by side: every concept can be opened, modified and
+re-run by the reader.</p>
+</section>
+<section id="source-and-attribution">
+<h2>Source and attribution<a class="headerlink" href="#source-and-attribution" title="Link to this heading">#</a></h2>
+<p>Material on this site is derived from the open-source
+<a class="reference external" href="https://github.com/qboson/kaiwu-pytorch-plugin">Kaiwu-PyTorch-Plugin (KPP)</a> project.
+Upstream source and documentation carry the following notice:</p>
+<blockquote>
+<div><p>Copyright (C) 2022-2025 Beijing QBoson Quantum Technology Co., Ltd.<br />
+SPDX-License-Identifier: Apache-2.0</p>
+</div></blockquote>
+<p>KPP is distributed under the
+<a class="reference external" href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>; the upstream <code class="docutils literal notranslate"><span class="pre">LICENSE</span></code>
+and <code class="docutils literal notranslate"><span class="pre">NOTICE</span></code> files remain the authoritative attribution for any code or text carried over
+from that project. This teaching site is an educational derivative and is not affiliated
+with or endorsed by QBoson.</p>
+</section>
+<section id="scope-of-this-release">
+<h2>Scope of this release<a class="headerlink" href="#scope-of-this-release" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>English only</strong> — translations and a Chinese master are out of scope for v1.</p></li>
+<li><p><strong>Placeholders are intentional.</strong> Pages marked <em>coming soon</em> are self-written stubs;
+no QBoson-derived lecture text has been migrated yet.</p></li>
+<li><p><strong>No cached experimental results are published.</strong> The runnable example under
+<em>Examples → Scoring Boltzmann-machine augmentation</em> generates all of its numbers at
+build time from a fixed seed and a clearly labelled <strong>mock</strong> scorer. It demonstrates the
+mechanics of the augmentation loop, not a scientific result.</p></li>
+<li><p><strong>No SDK, licence-activation, credential or internal-path material</strong> is reproduced. The
+external scoring chain and any unpublished sampler work are deliberately excluded.</p></li>
+</ul>
+</section>
+<section id="how-this-book-is-built">
+<h2>How this book is built<a class="headerlink" href="#how-this-book-is-built" title="Link to this heading">#</a></h2>
+<p>The site is a Jupyter Book v1 project. <code class="docutils literal notranslate"><span class="pre">book/_config.yml</span></code> sets <code class="docutils literal notranslate"><span class="pre">execute:</span> <span class="pre">cache</span></code> as the
+general notebook policy; the synthetic demo overrides it with per-notebook
+<code class="docutils literal notranslate"><span class="pre">execution_mode:</span> <span class="pre">force</span></code> so its outputs are regenerated on every build. The published HTML
+is served from the <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code> branch.</p>
+</section>
+<section id="table-of-contents">
+<h2>Table of Contents<a class="headerlink" href="#table-of-contents" title="Link to this heading">#</a></h2>
 <div class="toctree-wrapper compound">
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Lectures</span></p>
 <ul>
@@ -445,6 +516,7 @@ that must be replaced before a course goes public.</p>
 <li class="toctree-l1"><a class="reference internal" href="datasets/placeholder.html">Datasets (coming soon)</a></li>
 </ul>
 </div>
+</section>
 </section>
 
     <script type="text/x-thebe-config">
@@ -492,6 +564,27 @@ that must be replaced before a course goes public.</p>
             </div>
             
             
+              
+                <div class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-these-foundations">Why these foundations?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#source-and-attribution">Source and attribution</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scope-of-this-release">Scope of this release</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-this-book-is-built">How this book is built</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-of-contents">Table of Contents</a><ul class="nav section-nav flex-column">
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
               
             
           </div>
