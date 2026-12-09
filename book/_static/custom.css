@@ -1,5 +1,14 @@
-/* Keep the navbar placeholder logo proportional to the site title. */
+/* QAI-Lectures navbar logo: compact English wordmark. */
 .navbar-brand .logo__image {
-  height: 2rem;
+  height: 1.8rem;
   width: auto;
+  max-width: min(11rem, 35vw);
+  object-fit: contain;
+}
+
+/* Single-asset dark mode: invert then hue-rotate 180deg keeps the blue
+   gradient blue while turning black wordmark glyphs white. */
+html[data-theme="dark"] .navbar-brand .logo__image.only-light,
+html[data-theme="dark"] .navbar-brand .logo__image:not(.only-dark) {
+  filter: invert(1) hue-rotate(180deg);
 }
