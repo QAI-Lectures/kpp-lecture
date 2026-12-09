@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
     <link rel="stylesheet" type="text/css" href="_static/proof.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
-    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=4529bd85" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=e54f3923" />
   
   <!-- Pre-loaded scripts that we'll load fully later -->
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" />
@@ -65,7 +65,7 @@
     <link rel="canonical" href="https://qai-lectures.github.io/kpp-lecture/index.html" />
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Lectures (coming soon)" href="lectures/placeholder.html" />
+    <link rel="next" title="Tutorial 1 — Generative Modeling with a Fully Connected Boltzmann Machine" href="lectures/tutorial1-bm-generation.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   </head>
@@ -187,15 +187,21 @@
         </ul>
         <p aria-level="2" class="caption" role="heading"><span class="caption-text">Lectures</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="lectures/placeholder.html">Lectures (coming soon)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lectures/tutorial1-bm-generation.html">Tutorial 1 — Fully Connected Boltzmann Machine</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lectures/tutorial2-rbm-digits.html">Tutorial 2 — RBM Feature Learning</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lectures/tutorial3-qvae-mnist.html">Tutorial 3 — Q-VAE on MNIST</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Examples</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1 has-children"><a class="reference internal" href="examples/bm_gen/index.html">Scoring Boltzmann-machine augmentation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="examples/bm_gen/scoring_demo.html">Runnable synthetic demo (notebook)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/bm_generation/index.html">BM Generation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/rbm_digits/index.html">RBM Digits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/qvae_mnist/index.html">QVAE MNIST</a></li>
 </ul>
-</details></li>
-<li class="toctree-l1"><a class="reference internal" href="examples/placeholder.html">Examples (coming soon)</a></li>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="notebooks/tutorial1-bm-augmentation.html">Notebook 1 — BM Augmentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/tutorial2-rbm-digits.html">Notebook 2 — RBM Digits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/tutorial3-qvae-mnist.html">Notebook 3 — QVAE MNIST</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Datasets</span></p>
 <ul class="nav bd-sidenav">
@@ -412,10 +418,10 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-these-foundations">Why these foundations?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-this-book-is-built">How this book is built</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#source-and-attribution">Source and attribution</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scope-of-this-release">Scope of this release</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-this-book-is-built">How this book is built</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-of-contents">Table of Contents</a><ul class="nav section-nav flex-column">
 </ul>
 </li>
@@ -432,32 +438,34 @@ document.write(`
                   
   <section class="tex2jax_ignore mathjax_ignore" id="preface">
 <h1>Preface<a class="headerlink" href="#preface" title="Link to this heading">#</a></h1>
-<p>Welcome to <strong>Quantum AI Lectures (KPP)</strong>, a hands-on teaching site for quantum machine
-learning in the QAI-Lectures org. This first release focuses narrowly on two foundations:</p>
+<p>Welcome to <strong>Quantum AI Lectures (KPP)</strong>, a teaching site built on the open-source
+<a class="reference external" href="https://github.com/qboson/kaiwu-pytorch-plugin">Kaiwu-PyTorch-Plugin (KPP)</a> project. This
+first release reproduces the three hands-on tutorials from the KPP course:</p>
 <ul class="simple">
-<li><p><strong>Boltzmann machines and restricted Boltzmann machines</strong> — energy-based models, the
-Boltzmann distribution, partition functions, contrastive divergence and Gibbs sampling.</p></li>
-<li><p><strong>Q-VAE for anomaly detection</strong> — a quantum variational autoencoder scored by free
-energy, with energy-supervised training and threshold-based evaluation.</p></li>
+<li><p><strong>Tutorial 1 — Fully connected Boltzmann machine</strong>: small-sample sequence augmentation
+with a full BM, conditioned positive phase, free-running negative phase, and an external
+domain scorer.</p></li>
+<li><p><strong>Tutorial 2 — Restricted Boltzmann machine</strong>: unsupervised feature learning on
+handwritten digits and a linear classifier on the learned hidden features. The DBN
+extension is out of scope for this release.</p></li>
+<li><p><strong>Tutorial 3 — Q-VAE on MNIST</strong>: a discrete latent variable with a trainable
+Boltzmann-machine prior, two-phase Q-ELBO training, and representation diagnostics.</p></li>
 </ul>
-<p>Theory is collected in <strong>Lectures</strong>, runnable material in <strong>Examples</strong>, and small
-self-contained data in <strong>Datasets</strong>. These three parts are the reserved structure of the
-site and are populated incrementally.</p>
-<section id="why-these-foundations">
-<h2>Why these foundations?<a class="headerlink" href="#why-these-foundations" title="Link to this heading">#</a></h2>
-<ul class="simple">
-<li><p><strong>Energy-based modelling</strong> gives one language for expressing a probability distribution
-through a scalar energy function, and for connecting generative models with
-optimization.</p></li>
-<li><p><strong>Boltzmann machines</strong> make sampling the central computational primitive. Contrastive
-divergence and block-Gibbs sampling show how a model can be trained when the partition
-function is intractable, and why quantum samplers are studied as an alternative.</p></li>
-<li><p><strong>Variational autoencoders</strong> turn the same energy view into a representation-learning
-objective. The Q-VAE example uses free energy both as a training signal and as an
-anomaly score, linking the generative and discriminating sides of the course.</p></li>
-</ul>
-<p>Jupyter Book keeps theory and code side by side: every concept can be opened, modified and
-re-run by the reader.</p>
+<p>The book is organised into four parts: <strong>Lectures</strong> (concept pages), <strong>Examples</strong> (code
+structure of the upstream examples), <strong>Notebooks</strong> (self-contained runnable demonstrations),
+and <strong>Datasets</strong> (reserved for future content).</p>
+<section id="how-this-book-is-built">
+<h2>How this book is built<a class="headerlink" href="#how-this-book-is-built" title="Link to this heading">#</a></h2>
+<p>The site is a Jupyter Book v1 project. <code class="docutils literal notranslate"><span class="pre">book/_config.yml</span></code> sets <code class="docutils literal notranslate"><span class="pre">execute:</span> <span class="pre">cache</span></code> as the
+general notebook policy; each teaching notebook overrides it with per-notebook
+<code class="docutils literal notranslate"><span class="pre">execution_mode:</span> <span class="pre">force</span></code>, so its outputs are regenerated on every build. The notebooks use
+synthetic data with fixed seeds and, where a domain scorer would be needed, a clearly
+labelled <strong>mock</strong> function. No cached outputs are committed to the repository, and no
+numerical or figure material is copied from the source slides. All displayed values are
+produced at build time in the locked build environment.</p>
+<p>Code is hidden by default on teaching pages: setup and plotting cells carry the
+<code class="docutils literal notranslate"><span class="pre">hide-input</span></code> tag, while the cells that carry the key idea remain visible. Step-by-step
+code walkthroughs belong on the documentation site (links below).</p>
 </section>
 <section id="source-and-attribution">
 <h2>Source and attribution<a class="headerlink" href="#source-and-attribution" title="Link to this heading">#</a></h2>
@@ -468,46 +476,58 @@ Upstream source and documentation carry the following notice:</p>
 <div><p>Copyright (C) 2022-2025 Beijing QBoson Quantum Technology Co., Ltd.<br />
 SPDX-License-Identifier: Apache-2.0</p>
 </div></blockquote>
-<p>KPP is distributed under the
-<a class="reference external" href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>; the upstream <code class="docutils literal notranslate"><span class="pre">LICENSE</span></code>
-and <code class="docutils literal notranslate"><span class="pre">NOTICE</span></code> files remain the authoritative attribution for any code or text carried over
-from that project. This teaching site is an educational derivative and is not affiliated
-with or endorsed by QBoson.</p>
+<p>KPP is distributed under the <a class="reference external" href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>;
+the upstream <code class="docutils literal notranslate"><span class="pre">LICENSE</span></code> and <code class="docutils literal notranslate"><span class="pre">NOTICE</span></code> files remain the authoritative attribution for any code
+or text carried over from that project. This teaching site is an educational derivative.</p>
 </section>
 <section id="scope-of-this-release">
 <h2>Scope of this release<a class="headerlink" href="#scope-of-this-release" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><strong>English only</strong> — translations and a Chinese master are out of scope for v1.</p></li>
-<li><p><strong>Placeholders are intentional.</strong> Pages marked <em>coming soon</em> are self-written stubs;
-no QBoson-derived lecture text has been migrated yet.</p></li>
-<li><p><strong>No cached experimental results are published.</strong> The runnable example under
-<em>Examples → Scoring Boltzmann-machine augmentation</em> generates all of its numbers at
-build time from a fixed seed and a clearly labelled <strong>mock</strong> scorer. It demonstrates the
-mechanics of the augmentation loop, not a scientific result.</p></li>
-<li><p><strong>No SDK, licence-activation, credential or internal-path material</strong> is reproduced. The
-external scoring chain and any unpublished sampler work are deliberately excluded.</p></li>
+<li><p><strong>English only</strong> — translations and a Chinese master are out of scope.</p></li>
+<li><p><strong>No cached experimental results</strong> are published. Every number shown in a notebook is
+generated at build time from a fixed seed and synthetic data.</p></li>
+<li><p><strong>No unpublished material</strong> — the external scoring chain, the DBN extension, the
+anomaly-detection and single-cell case studies, and any sampler work awaiting official
+release are deliberately excluded.</p></li>
+<li><p><strong>No SDK, licence-activation or credential material</strong> is reproduced.</p></li>
 </ul>
 </section>
-<section id="how-this-book-is-built">
-<h2>How this book is built<a class="headerlink" href="#how-this-book-is-built" title="Link to this heading">#</a></h2>
-<p>The site is a Jupyter Book v1 project. <code class="docutils literal notranslate"><span class="pre">book/_config.yml</span></code> sets <code class="docutils literal notranslate"><span class="pre">execute:</span> <span class="pre">cache</span></code> as the
-general notebook policy; the synthetic demo overrides it with per-notebook
-<code class="docutils literal notranslate"><span class="pre">execution_mode:</span> <span class="pre">force</span></code> so its outputs are regenerated on every build. The published HTML
-is served from the <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code> branch.</p>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://kaiwu-sdk-docs.qboson.com/">Kaiwu SDK documentation</a> — the SDK and sampler
+reference used by the upstream examples, including installation and hardware backends.</p></li>
+<li><p><a class="reference external" href="https://kaiwu-pytorch-plugin.readthedocs.io/">Kaiwu-PyTorch-Plugin documentation</a> — the
+full API reference and the step-by-step code walkthroughs for all three tutorials.</p></li>
+<li><p><a class="reference external" href="https://github.com/qboson/kaiwu-pytorch-plugin/pulls">KPP pull requests</a> — upstream
+development, upcoming sampler releases and changes that are not yet in this teaching
+site.</p></li>
+</ul>
 </section>
 <section id="table-of-contents">
 <h2>Table of Contents<a class="headerlink" href="#table-of-contents" title="Link to this heading">#</a></h2>
 <div class="toctree-wrapper compound">
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Lectures</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="lectures/placeholder.html">Lectures (coming soon)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lectures/tutorial1-bm-generation.html">Tutorial 1 — Fully Connected Boltzmann Machine</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lectures/tutorial2-rbm-digits.html">Tutorial 2 — RBM Feature Learning</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lectures/tutorial3-qvae-mnist.html">Tutorial 3 — Q-VAE on MNIST</a></li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Examples</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="examples/bm_gen/index.html">Scoring Boltzmann-machine augmentation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="examples/placeholder.html">Examples (coming soon)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/bm_generation/index.html">BM Generation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/rbm_digits/index.html">RBM Digits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/qvae_mnist/index.html">QVAE MNIST</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/tutorial1-bm-augmentation.html">Notebook 1 — BM Augmentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/tutorial2-rbm-digits.html">Notebook 2 — RBM Digits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/tutorial3-qvae-mnist.html">Notebook 3 — QVAE MNIST</a></li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">
@@ -550,11 +570,11 @@ is served from the <code class="docutils literal notranslate"><span class="pre">
                   
 <div class="prev-next-area">
     <a class="right-next"
-       href="lectures/placeholder.html"
+       href="lectures/tutorial1-bm-generation.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Lectures (coming soon)</p>
+        <p class="prev-next-title">Tutorial 1 — Generative Modeling with a Fully Connected Boltzmann Machine</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -574,10 +594,10 @@ is served from the <code class="docutils literal notranslate"><span class="pre">
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-these-foundations">Why these foundations?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-this-book-is-built">How this book is built</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#source-and-attribution">Source and attribution</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scope-of-this-release">Scope of this release</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-this-book-is-built">How this book is built</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-of-contents">Table of Contents</a><ul class="nav section-nav flex-column">
 </ul>
 </li>
