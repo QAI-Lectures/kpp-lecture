@@ -14,8 +14,8 @@ author: QAI-Lectures
 logo: assets/logo.png
 
 execute:
-  execute_notebooks: cache   # pre-rendered outputs, zero reader wait
-  timeout: 120
+  execute_notebooks: cache   # notebooks ship with outputs from one full, recorded run
+  timeout: 1800
 
 latex:
   latex_documents:
@@ -24,7 +24,6 @@ latex:
 sphinx:
   extra_extensions:
     - sphinx_proof
-    - sphinxcontrib.mermaid   # needed for {mermaid} blocks in theory lectures
 
 parse:
   myst_enable_extensions:

@@ -1,0 +1,560 @@
+# Copyright (C) 2022-2025 Beijing QBoson Quantum Technology Co., Ltd.
+# SPDX-License-Identifier: Apache-2.0
+import os
+import datetime
+import pandas as pd
+import numpy as np
+from tqdm import tqdm
+import matplotlib.pyplot as plt
+from matplotlib import colors
+from matplotlib.colors import LogNorm
+import gif
+import imageio
+from PIL import Image
+import torch
+from torch.distributions import Exponential
+from sklearn.manifold import TSNE
+from torchvision import transforms
+from torchmetrics.image.fid import FrechetInceptionDistance
+from typing import Union, Optional
+import kaiwu as kw
+import kaiwu.common
+from kaiwu.classical import SimulatedAnnealingOptimizer
+from kaiwu.cim import CIMOptimizer
+from kaiwu.torch_plugin._kaiwu_compat import PrecisionReducer
+import logging
+logger = logging.getLogger(__name__)
+
+def save_list_to_txt(filename, data):
+    with open(filename, 'w') as f:
+        for value in data:
+            f.write(f'{value:.6f}\n')
+
+def plot_training_curves(train_loss_history, val_loss_history, train_acc_history, val_acc_history, save_path=None, show=True):
+    plt.figure(figsize=(12, 5))
+    plt.subplot(1, 2, 1)
+    plt.plot(train_loss_history, label='Training Loss', color='blue', alpha=0.7)
+    plt.plot(val_loss_history, label='Validation Loss', color='red', alpha=0.7)
+    plt.title('Training and Validation Loss')
+    plt.xlabel('Epoch')
+    plt.ylabel('Loss')
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.subplot(1, 2, 2)
+    plt.plot(train_acc_history, label='Training Accuracy', color='blue', alpha=0.7)
+    plt.plot(val_acc_history, label='Validation Accuracy', color='red', alpha=0.7)
+    plt.title('Training and Validation Accuracy')
+    plt.xlabel('Epoch')
+    plt.ylabel('Accuracy (%)')
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+    if save_path is None:
+        timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+        save_path = f'results/mlp_training_curves_{timestamp}.png'
+    plt.savefig(save_path, dpi=300, bbox_inches='tight')
+    print(f'Training curves saved to: {save_path}')
+    plt.show()
+    if show:
+        plt.show()
+    else:
+        plt.close()
+
+def t_SNE(test_loader, qvae_model, point_size=20, alpha=0.6, epochs=None, save_path=None, show=True):
+    features = []
+    labels = []
+    qvae_model.eval()
+    device = next(qvae_model.parameters()).device
+    with torch.no_grad():
+        for (batch_idx, (example_data, example_targets)) in enumerate(test_loader):
+            example_data = example_data.to(device)
+            (_, _, _, zeta) = qvae_model(example_data)
+            zeta_np = zeta.cpu().numpy()
+            for idx in range(zeta_np.shape[0]):
+                features.append(zeta_np[idx])
+                labels.append(example_targets[idx].item())
+    feat_cols = [f'dim_{i}' for i in range(zeta_np.shape[1])]
+    df = pd.DataFrame(features, columns=feat_cols)
+    df['label'] = labels
+    df['label'] = df['label'].apply(lambda i: str(i))
+    logger.info(f'Extracted {len(features)} samples with {zeta_np.shape[1]} dimensions')
+    logger.info('Running t-SNE...')
+    tsne = TSNE(n_components=2, verbose=1, perplexity=30, max_iter=500, random_state=42)
+    tsne_results = tsne.fit_transform(df[feat_cols].values)
+    df_tsne = df.copy()
+    df_tsne['x-tsne'] = tsne_results[:, 0]
+    df_tsne['y-tsne'] = tsne_results[:, 1]
+    (fig, ax) = plt.subplots(figsize=(10, 8))
+    scatter = ax.scatter(df_tsne['x-tsne'], df_tsne['y-tsne'], c=df_tsne['label'].astype(int), cmap='tab10', s=point_size, alpha=alpha)
+    cbar = plt.colorbar(scatter, ax=ax, label='Digit')
+    training_status = f'epochs_{epochs}'
+    title = f't-SNE Visualization of QVAE Latent Space ({training_status})'
+    plt.title(title)
+    plt.xlabel('t-SNE dimension 1')
+    plt.ylabel('t-SNE dimension 2')
+    plt.tight_layout()
+    if save_path is None:
+        timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+        save_path = f'results/t-SNE_QVAE_{training_status}_{timestamp}.png'
+    plt.savefig(save_path, dpi=300, bbox_inches='tight')
+    logger.info(f't-SNE plot saved to: {save_path}')
+    plt.show()
+    if show:
+        plt.show()
+    else:
+        plt.close()
+    return (df_tsne, save_path, training_status)
+
+def create_tsne_animation(frame_paths, output_path, animation_filename='qvae_training_evolution.gif', duration=500):
+    if not frame_paths:
+        logger.warning('No frames found to create animation')
+        return
+    images = []
+    base_size = None
+    for path in frame_paths:
+        if os.path.exists(path):
+            img = Image.open(path)
+            if base_size is None:
+                base_size = img.size
+            elif img.size != base_size:
+                img = img.resize(base_size, Image.Resampling.LANCZOS)
+            img_array = np.array(img)
+            images.append(img_array)
+    if images:
+        target_shape = images[0].shape
+        uniform_images = []
+        for img in images:
+            if img.shape != target_shape:
+                pil_img = Image.fromarray(img)
+                pil_img = pil_img.resize((target_shape[1], target_shape[0]), Image.Resampling.LANCZOS)
+                img = np.array(pil_img)
+            uniform_images.append(img)
+        animation_path = os.path.join(output_path, animation_filename)
+        imageio.mimsave(animation_path, uniform_images, duration=duration)
+        logger.info(f'Training evolution animation saved to: {animation_path}')
+        logger.info(f'Animation contains {len(uniform_images)} frames, all with shape {target_shape}')
+    else:
+        logger.warning('No valid frames found to create animation')
+
+def plot_flattened_images_grid(features: torch.Tensor, grid_size: int=8, save_path: str=None):
+    assert features.dim() == 2 and features.size(1) == 784, 'features must be a [N, 784] tensor'
+    num_images = grid_size * grid_size
+    assert features.size(0) >= num_images, f'features must contain at least {num_images} images'
+    features_numpy = features[:num_images].detach().cpu().numpy()
+    (fig, axes) = plt.subplots(grid_size, grid_size, figsize=(5, 5))
+    for i in range(grid_size):
+        for j in range(grid_size):
+            idx = i * grid_size + j
+            img = features_numpy[idx].reshape(28, 28)
+            axes[i, j].imshow(img, cmap='gray')
+            axes[i, j].axis('off')
+    plt.tight_layout()
+    if save_path:
+        os.makedirs(os.path.dirname(save_path), exist_ok=True)
+        plt.savefig(save_path, dpi=300, bbox_inches='tight')
+        print(f'Saved flattened images grid to: {save_path}')
+        plt.close()
+    else:
+        plt.show()
+        plt.close()
+
+def init_qvae_sampler(model):
+    if model.sampler_type == 'cim':
+        kw.common.CheckpointManager.save_dir = './tmp'
+        sampler = CIMOptimizer(task_name='qvae_sampling', wait=True)
+        worker = PrecisionReducer(sampler, precision=8, truncated_precision=10, target_bits=550, only_feasible_solution=False)
+    elif model.sampler_type == 'sa':
+        worker = SimulatedAnnealingOptimizer(size_limit=100, alpha=0.99)
+    else:
+        raise ValueError(f'Unsupported sampler type: {model.sampler_type}')
+    return worker
+
+def _apply_train_bias(model, generated_x: torch.Tensor) -> torch.Tensor:
+    bias = None
+    if hasattr(model, 'train_bias') and model.train_bias is not None:
+        bias = model.train_bias
+    elif hasattr(model, '_train_bias') and model._train_bias is not None:
+        bias = model._train_bias
+    if bias is not None:
+        return generated_x + bias.to(generated_x.device)
+    return generated_x
+
+def generate_qvae_images(model, save_path, grid_size=8):
+    model.eval()
+    sampler = init_qvae_sampler(model)
+    z = model.bm.sample(sampler)
+    zeta = torch.distributions.Exponential(model.dist_beta).sample(z.shape).to(z.device)
+    zeta = torch.where(z == 0.0, zeta, 1 - zeta)
+    with torch.no_grad():
+        generated_x = model.decoder(zeta)
+        generated_x = _apply_train_bias(model, generated_x)
+        generated_x = torch.sigmoid(generated_x)
+    generated_save_path = os.path.join(save_path, 'generated_x.png')
+    print(f'Visualizing generated images, saving to: {generated_save_path}')
+    plot_flattened_images_grid(generated_x.cpu(), grid_size=grid_size, save_path=generated_save_path)
+    return (generated_x, generated_save_path)
+
+def get_real_images(dataloader, n_images=10000):
+    images = []
+    for (batch_imgs, _) in dataloader:
+        images.append(batch_imgs)
+        if sum((img.shape[0] for img in images)) >= n_images:
+            break
+    return torch.cat(images, dim=0)[:n_images]
+
+def generate_qvae_samples(model, dist_beta, n_images=10000, batch_size=64):
+    model.eval()
+    imgs = []
+    sampler = init_qvae_sampler(model)
+    with torch.no_grad():
+        for _ in tqdm(range(n_images // batch_size)):
+            z = model.bm.sample(sampler)
+            shape = z.shape
+            smoothing_dist = Exponential(dist_beta)
+            zeta = smoothing_dist.sample(shape)
+            zeta = zeta.to(z.device)
+            zeta = torch.where(z == 0.0, zeta, 0)
+            generated_x = model.decoder(zeta)
+            generated_x = generated_x + model._train_bias
+            generated_x = torch.sigmoid(generated_x)
+            imgs.append(generated_x)
+    return torch.cat(imgs, dim=0)[:n_images]
+
+class FIDImagePreprocessor:
+
+    def __init__(self, target_size: tuple=(299, 299)):
+        self.target_size = target_size
+        self.resize = transforms.Resize(target_size, antialias=True)
+
+    def __call__(self, images: torch.Tensor) -> torch.Tensor:
+        images = images.view(-1, 1, 28, 28)
+        images = images.repeat(1, 3, 1, 1)
+        images = self.resize(images)
+        return images
+
+class FIDCalculator:
+
+    def __init__(self, device: torch.device, feature: int=64):
+        self.device = device
+        self.fid = FrechetInceptionDistance(feature=feature).to(device)
+        self.preprocessor = FIDImagePreprocessor()
+
+    def update_batch(self, images: torch.Tensor, real: bool):
+        images_uint8 = (images * 255).clamp(0, 255).to(torch.uint8)
+        processed = self.preprocessor(images_uint8)
+        self.fid.update(processed.to(self.device), real=real)
+
+    def compute(self) -> float:
+        return self.fid.compute().item()
+
+    def reset(self):
+        self.fid.reset()
+
+def compute_fid_in_batches(fake_imgs: Union[torch.Tensor, list, tuple], real_imgs: Union[torch.Tensor, list, tuple], device: torch.device, batch_size: int=64) -> float:
+    if not isinstance(fake_imgs, torch.Tensor):
+        fake_imgs = torch.tensor(fake_imgs, dtype=torch.float32)
+    if not isinstance(real_imgs, torch.Tensor):
+        real_imgs = torch.tensor(real_imgs, dtype=torch.float32)
+    calculator = FIDCalculator(device)
+    for i in range(0, len(real_imgs), batch_size):
+        batch = real_imgs[i:i + batch_size]
+        calculator.update_batch(batch, real=True)
+    for i in range(0, len(fake_imgs), batch_size):
+        batch = fake_imgs[i:i + batch_size]
+        calculator.update_batch(batch, real=False)
+    return calculator.compute()
+
+def evaluate_qvae_fid(trainer, fake_imgs, real_imgs, device, save_path=None, batch_size=64):
+    fid_score = compute_fid_in_batches(fake_imgs, real_imgs, device=device, batch_size=batch_size)
+    if save_path is not None:
+        fid_result_path = os.path.join(save_path, 'fid_results.txt')
+        with open(fid_result_path, 'w') as f:
+            f.write(f'FID score: {fid_score:.4f}\n')
+            f.write(f'epochs: {trainer.config.num_epochs}\n')
+            f.write(f'latent dimension: {trainer.model._latent_dimensions}\n')
+            f.write(f"evaluated at: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+        print(f'Saved FID result to {fid_result_path}')
+    return fid_score
+
+def plot_latent_space(zeta, label, output='', dimensions=2):
+    logger.info('Plotting Latent Space')
+    fig = plt.figure()
+    if dimensions == 0:
+        i = 0
+        j = 1
+        plt.title('Latent Space Representation for MNIST')
+        lz0 = zeta[:, i]
+        lz1 = zeta[:, j]
+        ll = label
+        df = pd.DataFrame(list(zip(lz0, lz1, ll)), columns=['z0', 'z1', 'label'])
+        for l in range(10):
+            maskeddf = df.loc[df.label == l]
+            plt.scatter(maskeddf['z0'], maskeddf['z1'], alpha=0.5, s=10, label=l, cmap='inferno')
+        plt.xlabel('$\\zeta_{0}$ '.format(i))
+        plt.ylabel('$\\zeta_{0}$ '.format(j))
+        plt.legend(loc='upper right', bbox_to_anchor=(1.135, 1.0))
+    else:
+        plt.title('{0}-dimensional Latent Space Representation for MNIST'.format(dimensions))
+        plt.axis('off')
+        idx = 1
+        for i in range(0, dimensions):
+            for j in range(0, dimensions):
+                ax = fig.add_subplot(dimensions, dimensions, idx)
+                lz0 = zeta[:, i]
+                lz1 = zeta[:, j]
+                ll = label
+                df = pd.DataFrame(list(zip(lz0, lz1, ll)), columns=['z0', 'z1', 'label'])
+                for l in range(10):
+                    maskeddf = df.loc[df.label == l]
+                    ax.scatter(maskeddf['z0'], maskeddf['z1'], alpha=0.5, s=10, label=l, cmap='inferno')
+                ax.set_xlabel('$\\zeta_{0}$'.format(i))
+                ax.set_ylabel('$\\zeta_{0}$ '.format(j))
+                if idx == dimensions:
+                    ax.legend(loc='upper right', bbox_to_anchor=(1.3, 1.0))
+                idx += 1
+    fig = plt.gcf()
+    fig.savefig(output + '.pdf')
+
+def plot_image(image, layer, vmin=None, vmax=None):
+    fig = plt.figure(figsize=(20, 20))
+    cbar = plt.colorbar(fraction=0.0455)
+    cbar.set_label('Energy (MeV)', y=0.83)
+    cbar.ax.tick_params()
+    xticks = range(sizes[layer * 2 + 1])
+    yticks = range(sizes[layer * 2])
+    if layer == 0:
+        xticks = xticks[::10]
+    plt.xticks(xticks)
+    plt.yticks(yticks)
+    plt.xlabel('$\\eta$ Cell ID')
+    plt.ylabel('$\\phi$ Cell ID')
+    plt.tight_layout()
+    return im
+    ax_idx = 0
+    print(x_true.shape)
+    for i in range(n_samples):
+        if ax_idx % n_cols == 0:
+            ax_idx += 1
+        current_ax = plt.subplot(n_rows, n_cols, i + 1)
+        plt.imshow(x_true[i].reshape((28, 28)))
+        plt.gray()
+        current_ax.get_xaxis().set_visible(False)
+        current_ax.get_yaxis().set_visible(False)
+    fig = plt.gcf()
+    fig.savefig(output, bbox_inches='tight')
+
+def update(changed_image):
+    for im in images:
+        if changed_image.get_cmap() != im.get_cmap() or changed_image.get_clim() != im.get_clim():
+            im.set_cmap(changed_image.get_cmap())
+            im.set_clim(changed_image.get_clim())
+
+def plot_calo_jet_generated(x_recon, n_samples=5, output='./output/testCalo.png', do_gif=False):
+    for i in range(n_samples):
+        plt.figure(figsize=(10, 3.5))
+        images = []
+        for j in range(0, len(x_recon)):
+            x_out = x_recon[j]
+            if j == 0:
+                shape = (3, 96)
+            elif j == 1:
+                shape = (12, 12)
+            else:
+                shape = (12, 6)
+            reco_image = x_out[i].reshape(shape)
+            minVal = reco_image.min(1, keepdim=True)[0] * 15
+            minVal = reco_image.min(1, keepdim=True)[0]
+            reco_image[reco_image < minVal] = 0
+            ax1 = plt.subplot(1, len(x_recon), j + 1)
+            ax1.set_box_aspect(1)
+            if j == 0:
+                ax1.set_ylabel('$\\phi$ Cell ID')
+            ax1.set_xlabel('$\\eta$ Cell ID')
+            im = plt.imshow(reco_image, aspect='auto', cmap='cool', interpolation='none', norm=LogNorm(None, None))
+            images.append(im)
+        fig = plt.gcf()
+        vmin = min((image.get_array().min() for image in images))
+        vmax = max((image.get_array().max() for image in images))
+        norm = colors.LogNorm(vmin=1e-05, vmax=vmax)
+        for im in images:
+            im.set_norm(norm)
+        cbar = fig.colorbar(images[0], ax=[fig.axes], orientation='vertical', fraction=0.02)
+        cbar.ax.set_ylabel('Energy Fraction', rotation=270)
+        for im in images:
+            im.callbacksSM.connect('changed', update)
+        fig.suptitle('Geant4 vs. sVAE Calorimeter shower')
+        fig.savefig(output.replace('.png', '_{0}.png'.format(i)))
+
+def plot_calo_image_sequence(x_true, x_recon, input_dimension, layer=0, n_samples=5, output='./output/testCalo.png', do_gif=False):
+    for i in range(n_samples):
+        plt.figure(figsize=(10, 7))
+        images = []
+        for j in range(0, len(x_true)):
+            x = x_true[j]
+            x_out = x_recon[j]
+            ax1 = plt.subplot(2, len(x_true), j + 1)
+            ax1.set_box_aspect(1)
+            if j == 0:
+                ax1.set_ylabel('$\\phi$ Cell ID')
+            im = plt.imshow(x[i], aspect='auto', cmap='cool', interpolation='none', norm=LogNorm(None, None))
+            images.append(im)
+            reco_image = x_out[i].reshape(x[i].shape)
+            minVal = reco_image.min(1, keepdim=True)[0] * 15
+            minVal = reco_image.min(1, keepdim=True)[0]
+            reco_image[reco_image < minVal] = 0
+            ax2 = plt.subplot(2, len(x_true), j + 1 + len(x_true))
+            ax2.set_box_aspect(1)
+            if j == 0:
+                ax2.set_ylabel('$\\phi$ Cell ID')
+            ax2.set_xlabel('$\\eta$ Cell ID')
+            im2 = plt.imshow(reco_image, aspect='auto', cmap='cool', interpolation='none', norm=LogNorm(None, None))
+        fig = plt.gcf()
+        vmin = min((image.get_array().min() for image in images))
+        vmax = max((image.get_array().max() for image in images))
+        norm = colors.LogNorm(vmin=1e-05, vmax=vmax)
+        for im in images:
+            im.set_norm(norm)
+        cbar = fig.colorbar(images[0], ax=[fig.axes], orientation='vertical', fraction=0.02)
+        cbar.ax.set_ylabel('Energy Fraction', rotation=270)
+        for im in images:
+            im.callbacksSM.connect('changed', update)
+        fig.suptitle('Geant4 vs. sVAE Calorimeter shower')
+        fig.savefig(output.replace('.png', '_{0}.png'.format(i)))
+
+@gif.frame
+def plot_calo_images(x_true, x_recon, layer=0, n_samples=5, output='./output/testCalo.png', do_gif=False):
+    plt.figure(figsize=(10, 4.5))
+    axes_rec = []
+    axes_true = []
+    images = []
+    for i in range(n_samples):
+        ax1 = plt.subplot(2, n_samples, i + 1)
+        im = plt.imshow(x_true[i], norm=LogNorm(None, None))
+        if i == 0:
+            plt.ylabel('$\\phi$ Cell ID')
+            ax1.get_xaxis().set_visible(False)
+        else:
+            ax1.get_xaxis().set_visible(False)
+            ax1.get_yaxis().set_visible(False)
+        reco_image = x_recon[i].reshape(x_true[i].shape)
+        minVal = reco_image.min(1, keepdim=True)[0] * 5
+        minVal = reco_image.min(1, keepdim=True)[0]
+        reco_image[reco_image < minVal] = 0
+        ax2 = plt.subplot(2, n_samples, i + 1 + n_samples)
+        plt.imshow(reco_image, norm=LogNorm(None, None))
+        if i == 0:
+            plt.ylabel('$\\phi$ Cell ID')
+        else:
+            ax2.get_yaxis().set_visible(False)
+        plt.xlabel('$\\eta$ Cell ID')
+        axes_true.append(ax1)
+        axes_rec.append(ax2)
+    if not do_gif:
+        plt.tight_layout()
+        fig = plt.gcf()
+        fig.savefig(output)
+        import sys
+        sys.exit()
+
+def plot_MNIST_output(x_true, x_recon, n_samples=5, output='./output/testVAE.png'):
+    plt.figure(figsize=(10, 4.5))
+    for i in range(n_samples):
+        ax = plt.subplot(2, n_samples, i + 1)
+        plt.imshow(x_true[i].reshape((28, 28)))
+        plt.gray()
+        ax.get_xaxis().set_visible(False)
+        ax.get_yaxis().set_visible(False)
+        ax = plt.subplot(2, n_samples, i + 1 + n_samples)
+        decImg = x_recon[i].reshape((28, 28))
+        plt.imshow(decImg)
+        plt.gray()
+        ax.get_xaxis().set_visible(False)
+        ax.get_yaxis().set_visible(False)
+    fig = plt.gcf()
+    fig.savefig(output)
+
+def plot_autoencoder_outputs(model, n, dims):
+    decoded_imgs = model.decode(x_test)
+    n = 5
+    plt.figure(figsize=(10, 4.5))
+    for i in range(n):
+        ax = plt.subplot(2, n, i + 1)
+        plt.imshow(x_test[i].reshape(*dims))
+        plt.gray()
+        ax.get_xaxis().set_visible(False)
+        ax.get_yaxis().set_visible(False)
+        if i == n / 2:
+            ax.set_title('Original Images')
+        ax = plt.subplot(2, n, i + 1 + n)
+        plt.imshow(decoded_imgs[i].reshape(*dims))
+        plt.gray()
+        ax.get_xaxis().set_visible(False)
+        ax.get_yaxis().set_visible(False)
+        if i == n / 2:
+            ax.set_title('Reconstructed Images')
+    plt.show()
+
+def plot_loss(history):
+    historydf = pd.DataFrame(history.history, index=history.epoch)
+    plt.figure(figsize=(8, 6))
+    historydf.plot(ylim=(0, historydf.values.max()))
+    plt.title('Loss: %.3f' % history.history['loss'][-1])
+
+def plot_compare_histories(history_list, name_list, plot_accuracy=True):
+    dflist = []
+    min_epoch = len(history_list[0].epoch)
+    losses = []
+    for history in history_list:
+        h = {key: val for (key, val) in history.history.items() if not key.startswith('val_')}
+        dflist.append(pd.DataFrame(h, index=history.epoch))
+        min_epoch = min(min_epoch, len(history.epoch))
+        losses.append(h['loss'][-1])
+    historydf = pd.concat(dflist, axis=1)
+    metrics = dflist[0].columns
+    idx = pd.MultiIndex.from_product([name_list, metrics], names=['model', 'metric'])
+    historydf.columns = idx
+    plt.figure(figsize=(6, 8))
+    ax = plt.subplot(211)
+    historydf.xs('loss', axis=1, level='metric').plot(ylim=(0, 1), ax=ax)
+    plt.title('Training Loss: ' + ' vs '.join([str(round(x, 3)) for x in losses]))
+    if plot_accuracy:
+        ax = plt.subplot(212)
+        historydf.xs('acc', axis=1, level='metric').plot(ylim=(0, 1), ax=ax)
+        plt.title('Accuracy')
+        plt.xlabel('Epochs')
+    plt.xlim(0, min_epoch - 1)
+    plt.tight_layout()
+
+@gif.frame
+def gif_output(x_true, x_recon, epoch=None, max_epochs=None, train_loss=-1, test_loss=-1, outpath='./output/testVAE.gif'):
+    n_samples = 5
+    plt.figure(figsize=(10, 4.5))
+    for i in range(n_samples):
+        ax = plt.subplot(2, 5, i + 1)
+        plt.imshow(x_true[i])
+        ax.get_xaxis().set_visible(False)
+        ax.get_yaxis().set_visible(False)
+        ax = plt.subplot(2, n_samples, i + 1 + n_samples)
+        decImg = x_recon[i].reshape(x_true[i].shape)
+        plt.imshow(decImg)
+        ax.get_xaxis().set_visible(False)
+        ax.get_yaxis().set_visible(False)
+        if i == 0:
+            ax.text(x=0, y=35, s='Epoch {0}/{1}. Train Loss {2:.2f}. Test Loss {3:.2f}.'.format(epoch, max_epochs, train_loss, test_loss))
+
+def plot_generative_output(x_true, n_samples=100, output='./output/testVAE.png'):
+    n_cols = 5
+    n_rows = int(n_samples / n_cols)
+    (fig, ax) = plt.subplots(figsize=(n_cols, n_rows), nrows=n_rows, ncols=n_cols)
+    ax_idx = 0
+    print(x_true.shape)
+    for i in range(n_samples):
+        if ax_idx % n_cols == 0:
+            ax_idx += 1
+        current_ax = plt.subplot(n_rows, n_cols, i + 1)
+        plt.imshow(x_true[i].reshape((28, 28)))
+        plt.gray()
+        current_ax.get_xaxis().set_visible(False)
+        current_ax.get_yaxis().set_visible(False)
+    fig = plt.gcf()
+    fig.savefig(output, bbox_inches='tight')

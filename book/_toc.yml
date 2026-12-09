@@ -4,30 +4,30 @@ options:
   numbered: true
 
 parts:
-  - caption: Lectures
+  - caption: Concepts
     chapters:
-      - file: lectures/tutorial1-bm-generation
-        title: Tutorial 1 — Fully Connected Boltzmann Machine
-      - file: lectures/tutorial2-rbm-digits
-        title: Tutorial 2 — RBM Feature Learning
-      - file: lectures/tutorial3-qvae-mnist
-        title: Tutorial 3 — Q-VAE on MNIST
-  - caption: Examples
+      - file: lectures/bm_generation
+        title: Fully connected Boltzmann machines
+      - file: lectures/rbm_digits
+        title: RBM feature learning
+      - file: lectures/qvae_mnist
+        title: Q-VAE on MNIST
+  - caption: Code walkthroughs
     chapters:
       - file: examples/bm_generation/index
-        title: BM Generation
+        title: Boltzmann machine generation
       - file: examples/rbm_digits/index
-        title: RBM Digits
+        title: RBM digits
       - file: examples/qvae_mnist/index
         title: QVAE MNIST
-  - caption: Notebooks
+  - caption: Quick start
     chapters:
-      - file: notebooks/tutorial1-bm-augmentation
-        title: Notebook 1 — BM Augmentation
-      - file: notebooks/tutorial2-rbm-digits
-        title: Notebook 2 — RBM Digits
-      - file: notebooks/tutorial3-qvae-mnist
-        title: Notebook 3 — QVAE MNIST
+      - file: notebooks/bm_generation
+        title: Boltzmann machine generation
+      - file: notebooks/rbm_digits
+        title: RBM digits
+      - file: notebooks/qvae_mnist
+        title: QVAE MNIST
   - caption: Datasets
     chapters:
       - file: datasets/placeholder

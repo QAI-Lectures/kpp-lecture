@@ -5,3 +5,15 @@ drafts/_build/
 __pycache__/
 *.pyc
 .DS_Store
+book/notebooks/.ipynb_checkpoints/
+book/notebooks/_bm/opt_bench/build/
+book/notebooks/_bm/opt_bench/fastsa_c.cpp
+book/notebooks/_bm/opt_bench/fastsa_c*.so
+book/notebooks/_bm/test/
+book/notebooks/_bm/results/
+book/notebooks/_bm/tmp/
+book/notebooks/_rbm/results/
+book/notebooks/_qvae/data/
+book/notebooks/_qvae/output/
+book/notebooks/_qvae/tmp/
+book/notebooks/_qvae/training.log
