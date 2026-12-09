@@ -2,9 +2,10 @@
 
 This example explains how a **Boltzmann machine (BM)** can be used to augment a small
 set of latent representations, and how the resulting candidates are evaluated by an
-**external domain scorer**. It is a concept page plus a small, runnable code skeleton;
-it contains **no cached results**. [PLACEHOLDER: insert verified numbers only after a
-reproducible re-run with a locked environment.]
+**external domain scorer**. It is a concept page, a small runnable code skeleton, and a **self-contained notebook**
+(`scoring_demo.ipynb`) that executes on every build. No cached external results are
+published: all numbers shown in the notebook are synthetic, generated at build time from
+a fixed seed and a clearly labelled mock scorer.
 
 ```{note}
 The score discussed here is **not** computed by the BM. The BM contributes candidate
@@ -68,13 +69,15 @@ were therefore **excluded** from this site. [PLACEHOLDER: re-run the full loop w
 released sampler, locked environment, and fixed seed, then publish verified metrics.]
 ```
 
-## Code skeleton
+## Code and notebook
 
+- `scoring_demo.ipynb` — runnable augmentation loop with synthetic data and a mock scorer;
+  re-executed on every build (`execution_mode: force`), no cached outputs committed.
 - `scoring.py` — sequence primitives and the external-scorer protocol.
 - `metrics.py` — diversity and novelty metrics computed on the visible layer.
 
-Both files are self-written, dependency-light (`numpy`, `torch`), and contain no
-company-internal paths, codenames, or cached numbers.
+All three are self-written, dependency-light (`numpy`, `torch`, `matplotlib`), and contain
+no company-internal paths, codenames, or cached numbers.
 
 ```{literalinclude} scoring.py
 :language: python
@@ -85,3 +88,6 @@ company-internal paths, codenames, or cached numbers.
 :language: python
 :linenos:
 ```
+
+The notebook is registered as a subsection in `_toc.yml` ("Runnable synthetic demo").
+Its outputs are produced during the build, not stored in the repository.
